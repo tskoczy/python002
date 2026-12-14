@@ -15,7 +15,6 @@ import numpy as np
 
 # Importowanie Pillow (PIL) do zaawansowanego rysowania tekstu i klatek
 from PIL import Image, ImageDraw, ImageFont, ImageTk
-from chords_diagrams import CHORD_DATABASE, RotatedChordDiagramApp
 
 
 class ChordifyTwoRowPlayer:
@@ -722,7 +721,7 @@ class ChordifyTwoRowPlayer:
             self.draw_chord_diagram()
 
     def draw_chord_diagram(self):
-        """Rysuje wybrany diagram z bazy chords_diagrams na płótnie GUI."""
+        """Rysuje wybrany diagram z wbudowanej bazy na płótnie GUI."""
         if not hasattr(self, "diagram_canvas"):
             return
 
@@ -1850,6 +1849,461 @@ class ChordifyTwoRowPlayer:
         else:
             self.status_label.config(text="Pomyślnie wyeksportowano wideo z akordami!", fg="#00FF00")
 
+
+# Guitar chord database and diagram renderer.
+# Store the starting fret, muted/open frets, and finger numbers for each chord.
+CHORD_DATABASE = {
+    "A": (0, [-1, 0, 2, 2, 2, 0], [0, 0, 1, 2, 3, 0]),
+    "A7": (0, [-1, 0, 2, 0, 2, 0], [0, 0, 1, 0, 3, 0]),
+    "Amaj7": (0, [-1, 0, 2, 1, 2, 0], [0, 0, 2, 1, 3, 0]),
+    "Asus2": (0, [-1, 0, 2, 2, 0, 0], [0, 0, 1, 2, 0, 0]),
+    "Am": (0, [-1, 0, 2, 2, 1, 0], [0, 0, 2, 3, 1, 0]),
+    "Am7": (0, [-1, 0, 2, 0, 1, 0], [0, 0, 2, 0, 1, 0]),
+
+    "Bb": (0, [-1, 1, 3, 3, 1, 1], [0, 1, 2, 3, 1, 1]),
+
+    "B": (0, [-1, 2, 4, 4, 4, 2], [0, 1, 2, 3, 4, 1]),
+    "B7": (0, [-1, 2, 4, 2, 4, 2], [0, 1, 2, 1, 4, 1]),
+    "B7b5": (0, [-1, 2, 3, 2, 0, -1], [0, 1, 3, 2, 0, 0]),
+    "B7-1": (0, [-1, 2, 1, 2, 0, 2], [0, 2, 1, 3, 0, 4]),     
+    "Bsus2": (0, [-1, 2, 4, 4, 2, 2], [0, 1, 3, 4, 1, 1]),    
+    "Bm": (0, [-1, 2, 4, 4, 3, 2], [0, 1, 3, 4, 2, 1]),
+    "Bm7": (0, [-1, 2, 4, 2, 3, 2], [0, 1, 3, 1, 2, 1]), 
+
+    "C": (0, [-1, 3, 2, 0, 1, 0], [0, 3, 2, 0, 1, 0]), 
+    "C7": (0, [-1, 3, 2, 3, 1, 0], [0, 3, 2, 4, 1, 0]),
+    "Cmaj7": (0, [-1, 3, 2, 0, 0, 0], [0, 3, 2, 0, 0, 0]),
+    "Cadd4": (0, [-1, 3, 2, 0, 1, 1], [0, 3, 2, 0, 1, 1]), 
+    "Cadd5": (0, [-1, 3, 2, 0, 1, 3], [0, 3, 2, 0, 1, 4]), 
+    "Cadd9": (0, [-1, 3, 2, 0, 3, 3], [0, 2, 1, 0, 3, 4]),
+    "Csus2": (0, [-1, 3, 5, 5, 3, 3], [0, 1, 2, 3, 1, 1]),    
+    "Cm": (0, [-1, 3, 5, 5, 4, 3], [0, 1, 3, 4, 2, 1]), 
+
+    "C#": (0, [-1, 4, 6, 6, 6, 4], [0, 1, 2, 3, 4, 1]),   
+    "C#sus2": (0, [-1, 4, 6, 6, 4, 4], [0, 1, 2, 3, 4, 1]),  
+    "C#m": (0, [-1, 4, 6, 6, 5, 4], [0, 1, 2, 3, 4, 1]),    
+
+    "D": (0, [-1, -1, 0, 2, 3, 2], [0, 0, 0, 1, 3, 2]),
+    "D-bar": (0, [-1, 5, 7, 7, 5, 5], [0, 1, 3, 4, 2, 1]),       
+    "Dsus4": (0, [-1, -1, 0, 2, 3, 3], [0, 0, 0, 1, 3, 4]),    
+    "D7": (0, [-1, -1, 0, 2, 1, 2], [0, 0, 0, 2, 1, 3]),    
+    "Dmaj7": (0, [-1, -1, 0, 2, 2, 2], [0, 0, 0, 1, 1, 1]),
+    "Dm": (0, [-1, -1, 0, 2, 3, 1], [0, 0, 0, 2, 3, 1]),
+    "Dm-bar": (0, [-1, 5, 7, 7, 6, 5], [0, 1, 3, 4, 2, 1]),   
+
+    "D#": (6, [-1, 0, 2, 2, 2, 0], [0, 0, 2, 3, 4, 0]),   
+    "D#m": (6, [-1, 0, 2, 2, 1, 0], [0, 0, 3, 4, 2, 0]),    
+
+    "E": (0, [0, 2, 2, 1, 0, 0], [0, 2, 3, 1, 0, 0]),
+    "E7": (0, [0, 2, 0, 1, 0, 0], [0, 2, 0, 1, 0, 0]),    
+    "Em": (0, [0, 2, 2, 0, 0, 0], [0, 2, 3, 0, 0, 0]),
+    "Em7": (0, [0, 2, 2, 0, 3, 3], [0, 1, 2, 0, 3, 4]),
+    "Em7-1": (0, [0, 2, 2, 0, 3, 0], [0, 1, 2, 0, 3, 0]),    
+
+    "F": (0, [1, 3, 3, 2, 1, 1], [1, 3, 4, 2, 1, 1]),
+    "F7": (0, [-1, 3, 3, 2, 1, 0], [0, 3, 4, 2, 1, 0]),
+    "Fm": (0, [1, 3, 3, 1, 1, 1], [1, 3, 4, 1, 1, 1]),
+    "F#": (0, [2, 4, 4, 3, 2, 2], [1, 3, 4, 2, 1, 1]),
+    "F#m": (0, [2, 4, 4, 2, 2, 2], [1, 3, 4, 1, 1, 1]),
+
+    "G": (0, [3, 2, 0, 0, 0, 3], [2, 1, 0, 0, 0, 4]),
+    "Gadd4": (0, [3, -1, -1, 0, 1, 3], [2, 0, 0, 0, 1, 4]),
+    "Gadd5": (0, [3, 2, 0, 0, 3, 3], [2, 1, 0, 0, 3, 4]),
+    "G-bar": (0, [3, 5, 5, 4, 3, 3], [1, 3, 4, 2, 1, 1]),
+    "Gm": (0, [3, 5, 5, 3, 3, 3], [1, 3, 4, 1, 1, 1]),
+
+    "G#": (4, [0, 2, 2, 1, 0, 0], [0, 2, 3, 1, 0, 0]),
+    "G#m": (0, [-1, -1, 1, 1, 0, 0], [0, 0, 1, 2, 0, 0]),       
+
+}
+
+# Represent the complete Tkinter application and its diagram operations.
+class RotatedChordDiagramApp:
+    DIAGRAM_SIZE = (600, 300)
+    FRETBOARD_BOUNDS = (80, 80, 480, 240)
+
+    # Initialize the window, state variables, controls, and preview canvas.
+    def __init__(self, root):
+        self.root = root
+        self.root.title("Masowy Generator Diagramów Akordów PNG")
+        self.root.geometry("800x450")
+
+        # Store each chord checkbox state in a separate Tkinter BooleanVar.
+        self.chord_vars = {}
+        # Select C as the initial preview chord.
+        self.selected_preview_chord = "C"
+        # Store the selected output and preview rotation.
+        self.rotation_var = tk.StringVar(value="0°")
+
+        # Create the main horizontal layout for the selection and preview panels.
+        main_frame = ttk.Frame(root, padding=10)
+        main_frame.pack(fill=tk.BOTH, expand=True)
+
+        # Create the left panel containing the chord selection list.
+        left_panel = ttk.LabelFrame(main_frame, text=" Wybierz akordy do eksportu ", padding=5)
+        left_panel.pack(side=tk.LEFT, fill=tk.Y, padx=(0, 10))
+
+        # Create controls for selecting or deselecting every chord.
+        btn_select_frame = ttk.Frame(left_panel)
+        btn_select_frame.pack(fill=tk.X, pady=(0, 5))
+        
+        ttk.Button(btn_select_frame, text="Wszystkie", width=9, command=self.select_all).pack(side=tk.LEFT, padx=2)
+        ttk.Button(btn_select_frame, text="Brak", width=9, command=self.deselect_all).pack(side=tk.LEFT, padx=2)
+
+        # Create a scrollable canvas for the chord checkbox list.
+        scroll_canvas = tk.Canvas(left_panel, width=170, highlightthickness=0)
+        scrollbar = ttk.Scrollbar(left_panel, orient="vertical", command=scroll_canvas.yview)
+        self.scrollable_frame = ttk.Frame(scroll_canvas)
+
+        # Update the scrollable area whenever the checkbox frame changes.
+        self.scrollable_frame.bind(
+            "<Configure>",
+            lambda e: scroll_canvas.configure(scrollregion=scroll_canvas.bbox("all"))
+        )
+
+        scroll_canvas.create_window((0, 0), window=self.scrollable_frame, anchor="nw")
+        scroll_canvas.configure(yscrollcommand=scrollbar.set)
+
+        scroll_canvas.pack(side=tk.LEFT, fill=tk.Y, expand=True)
+        scrollbar.pack(side=tk.RIGHT, fill=tk.Y)
+
+        # Generate one checkbox and preview label for every chord in the database.
+        for chord in CHORD_DATABASE.keys():
+            var = tk.BooleanVar(value=False)
+            self.chord_vars[chord] = var
+            
+            row_frame = ttk.Frame(self.scrollable_frame)
+            row_frame.pack(fill=tk.X, anchor="w", pady=1)
+
+            chk = ttk.Checkbutton(row_frame, variable=var)
+            chk.pack(side=tk.LEFT)
+
+            # Bind the chord name to the preview update handler.
+            lbl = ttk.Label(row_frame, text=chord, font=("Arial", 10, "bold"), cursor="hand2")
+            lbl.pack(side=tk.LEFT, padx=5)
+            lbl.bind("<Button-1>", lambda event, c=chord: self.preview_chord(c))
+
+        # Create the right panel containing export controls and the preview.
+        right_panel = ttk.Frame(main_frame)
+        right_panel.pack(side=tk.LEFT, fill=tk.BOTH, expand=True)
+
+        top_controls = ttk.Frame(right_panel)
+        top_controls.pack(fill=tk.X, pady=(0, 10))
+
+        # Add the option for displaying the chord name in exported PNG files.
+        self.include_name_var = tk.BooleanVar(value=False)
+        self.chk_name = ttk.Checkbutton(
+            top_controls, 
+            text="Nazwa akordu w pliku PNG", 
+            variable=self.include_name_var,
+            command=lambda: self.draw_chord(self.selected_preview_chord)
+        )
+        self.chk_name.pack(side=tk.LEFT, padx=5)
+
+        # Add the option for displaying finger numbers.
+        self.show_fingers_var = tk.BooleanVar(value=False)
+        ttk.Checkbutton(
+            top_controls,
+            text="Numery palców",
+            variable=self.show_fingers_var,
+            command=lambda: self.draw_chord(self.selected_preview_chord)
+        ).pack(side=tk.LEFT, padx=5)
+
+        # Add the diagram rotation selector.
+        ttk.Label(top_controls, text="Obrót:").pack(side=tk.LEFT, padx=(10, 2))
+        rotation_combo = ttk.Combobox(
+            top_controls,
+            textvariable=self.rotation_var,
+            values=("0°", "90° w lewo", "180°"),
+            state="readonly",
+            width=14
+        )
+        rotation_combo.pack(side=tk.LEFT)
+        rotation_combo.bind(
+            "<<ComboboxSelected>>",
+            lambda event: self.draw_chord(self.selected_preview_chord)
+        )
+
+        # Add the button that starts PNG export for selected chords.
+        btn_export = ttk.Button(top_controls, text="Eksportuj zaznaczone PNG", command=self.export_selected_png)
+        btn_export.pack(side=tk.RIGHT, padx=5)
+
+        # Create the preview canvas and retain its generated Pillow image.
+        self.canvas = tk.Canvas(right_panel, bg="#1e1e1e", highlightthickness=0)
+        self.canvas.pack(fill=tk.BOTH, expand=True)
+        self.preview_image = None
+        # Redraw the preview when the canvas size changes.
+        self.canvas.bind(
+            "<Configure>",
+            lambda event: self.draw_chord(self.selected_preview_chord)
+        )
+
+        # Render the initial C chord preview.
+        self.draw_chord(self.selected_preview_chord)
+
+    # Select every chord checkbox.
+    def select_all(self):
+        for var in self.chord_vars.values():
+            var.set(True)
+
+    # Clear every chord checkbox.
+    def deselect_all(self):
+        for var in self.chord_vars.values():
+            var.set(False)
+
+    # Set the selected preview chord and redraw its diagram.
+    def preview_chord(self, chord_name):
+        self.selected_preview_chord = chord_name
+        self.draw_chord(chord_name)
+
+    # Convert the readable rotation label into Pillow's rotation value.
+    def get_rotation(self):
+        return {
+            "90° w lewo": 90,
+            "180°": 180
+        }.get(self.rotation_var.get(), 0)
+
+    # Calculate a fret position using the logarithmic scale of a real guitar.
+    @staticmethod
+    def fret_position(nut_x, width, fret_number, visible_frets):
+        # Return the nut position for open strings and invalid negative values.
+        if fret_number <= 0:
+            return float(nut_x)
+
+        lower_fret = int(fret_number)
+        fraction = fret_number - lower_fret
+
+        # Convert a fret number into a cumulative distance from the nut.
+        def fret_distance(number):
+            # The nut itself has no distance from the nut.
+            if number <= 0:
+                return 0.0
+            semitone_fraction = (1.0 - (2.0 ** (-number / 12.0)))
+            visible_fret_fraction = (1.0 - (2.0 ** (-visible_frets / 12.0)))
+            return width * semitone_fraction / visible_fret_fraction
+
+        lower_distance = fret_distance(lower_fret)
+        upper_distance = fret_distance(lower_fret + 1) if fraction else lower_distance
+        distance = lower_distance + (upper_distance - lower_distance) * fraction
+        return nut_x - distance
+
+    @staticmethod
+    def get_fretboard_bounds(rotation=0, image_size=None):
+        image_width, image_height = RotatedChordDiagramApp.DIAGRAM_SIZE
+        left, top, right, bottom = RotatedChordDiagramApp.FRETBOARD_BOUNDS
+
+        if rotation == 90:
+            bounds = (top, image_width - right, bottom, image_width - left)
+            image_width, image_height = image_height, image_width
+        elif rotation == 180:
+            bounds = (
+                image_width - right,
+                image_height - bottom,
+                image_width - left,
+                image_height - top
+            )
+        else:
+            bounds = (left, top, right, bottom)
+
+        if image_size is None:
+            return bounds
+
+        scale_x = image_size[0] / image_width
+        scale_y = image_size[1] / image_height
+        return (
+            bounds[0] * scale_x,
+            bounds[1] * scale_y,
+            bounds[2] * scale_x,
+            bounds[3] * scale_y
+        )
+
+    # Clear and redraw the selected chord on the Tkinter preview canvas.
+    def draw_chord(self, chord_name):
+        self.canvas.delete("all")
+
+        # Stop drawing if the requested chord is not in the database.
+        if chord_name not in CHORD_DATABASE:
+            return
+
+        image = self.generate_pil_image(
+            chord_name,
+            show_name=self.include_name_var.get(),
+            show_fingers=self.show_fingers_var.get(),
+            rotation=self.get_rotation()
+        )
+
+        # Read the available preview dimensions.
+        canvas_width = max(1, self.canvas.winfo_width())
+        canvas_height = max(1, self.canvas.winfo_height())
+        # Scale the generated image to fit the canvas without cropping.
+        preview = image.copy()
+        preview.thumbnail(
+            (max(1, canvas_width - 20), max(1, canvas_height - 20)),
+            Image.Resampling.LANCZOS
+        )
+
+        # Convert the Pillow image for Tkinter and center it on the canvas.
+        self.preview_image = ImageTk.PhotoImage(preview)
+        self.canvas.create_image(
+            canvas_width // 2,
+            canvas_height // 2,
+            image=self.preview_image,
+            anchor="center"
+        )
+
+    # Generate a complete Pillow image for one chord.
+    @staticmethod
+    def generate_pil_image(chord_name, show_name=False, show_fingers=True, rotation=0):
+        if chord_name in CHORD_DATABASE:
+            start_fret, frets, fingers = CHORD_DATABASE[chord_name]
+        else:
+            start_fret, frets, fingers = 0, [-2] * 6, [0] * 6
+
+        # Define drawing sizes for circles and text.
+        circle_radius_png = 13
+        finger_font_size_png = 16
+        fret_label_font_size_png = 26
+
+        # Create a transparent 600 x 300 pixel canvas.
+        img_w, img_h = RotatedChordDiagramApp.DIAGRAM_SIZE
+        image = Image.new("RGBA", (img_w, img_h), (0, 0, 0, 0))
+        draw = ImageDraw.Draw(image)
+
+        # Define the diagram margins, neck size, and number of strings and frets.
+        left, top, right, bottom = RotatedChordDiagramApp.FRETBOARD_BOUNDS
+        margin_x, margin_y = left, top
+        width, height = right - left, bottom - top
+        num_strings, num_frets = 6, 7
+
+        string_spacing = height / (num_strings - 1)
+        nut_x = right
+
+        # Use TrueType fonts when available, otherwise use Pillow's default font.
+        try:
+            font_title = ImageFont.truetype("arial.ttf", 26)
+            font_bold = ImageFont.truetype("arialbd.ttf", finger_font_size_png)
+            font_fret_num = ImageFont.truetype("arialbd.ttf", fret_label_font_size_png)
+        except OSError:
+            font_title = font_bold = font_fret_num = ImageFont.load_default()
+
+        # Draw a thick nut at the beginning or a thin nut with its starting-fret number.
+        if start_fret <= 1:
+            draw.line([(nut_x, margin_y), (nut_x, margin_y + height)], fill=(255, 255, 255, 255), width=8)
+        else:
+            draw.line([(nut_x, margin_y), (nut_x, margin_y + height)], fill=(200, 200, 200, 255), width=2)
+            draw.text((nut_x, margin_y - 20), str(start_fret), fill=(220, 220, 220, 255), font=font_fret_num, anchor="mm")
+
+        # Draw each horizontal fret line using real-guitar spacing proportions.
+        for i in range(1, num_frets + 1):
+            x = RotatedChordDiagramApp.fret_position(nut_x, width, i, num_frets)
+            draw.line([(x, margin_y), (x, margin_y + height)], fill=(150, 150, 150, 255), width=2)
+
+        # Draw all six strings with identical thickness.
+        for i in range(num_strings):
+            y = margin_y + i * string_spacing
+            draw.line([(margin_x, y), (nut_x, y)], fill=(220, 220, 220, 255), width=2)
+
+        # Draw muted, open, and fretted-string markers.
+        for i in range(num_strings):
+            y = margin_y + i * string_spacing
+            fret = frets[i]
+            finger = fingers[i]
+
+            if fret < -1:
+                continue
+
+            if show_name and fret in (-1, 0):
+                continue
+
+            # Draw X for a muted string.
+            if fret == -1:
+                draw.text((nut_x + 25, y), "X", fill=(255, 255, 255, 255), font=font_bold, anchor="mm")
+            # Draw an open-string marker for fret zero.
+            elif fret == 0:
+                draw.ellipse([nut_x + 18, y - 6, nut_x + 30, y + 6], outline=(255, 255, 255, 255), width=2)
+            # Draw a finger marker at the correctly spaced fret position.
+            else:
+                pos = fret - 0.5
+                x = RotatedChordDiagramApp.fret_position(nut_x, width, pos, num_frets)
+                r = circle_radius_png
+                draw.ellipse([x - r, y - r, x + r, y + r], fill=(255, 255, 255, 255))
+                # Display the finger number inside the marker when enabled.
+                if show_fingers and finger > 0:
+                    draw.text((x, y), str(finger), fill=(0, 0, 0, 255), font=font_bold, anchor="mm")
+
+        # Rotate the final image counterclockwise by 90 degrees when selected.
+        if rotation == 90:
+            image = image.transpose(Image.Transpose.ROTATE_90)
+        # Rotate the final image upside down when selected.
+        elif rotation == 180:
+            image = image.transpose(Image.Transpose.ROTATE_180)
+
+        if show_name and chord_name:
+            fretboard_left, fretboard_top, fretboard_right, fretboard_bottom = (
+                RotatedChordDiagramApp.get_fretboard_bounds(rotation, image.size)
+            )
+            if rotation == 90:
+                name_position = (
+                    round((fretboard_left + fretboard_right) / 2),
+                    max(0, round(fretboard_top - 18))
+                )
+                name_anchor = "ms"
+            else:
+                name_position = (
+                    max(0, round(fretboard_left - 18)),
+                    round((fretboard_top + fretboard_bottom) / 2)
+                )
+                name_anchor = "rm"
+            draw = ImageDraw.Draw(image)
+            draw.text(
+                name_position,
+                chord_name,
+                fill=(255, 255, 255, 255),
+                font=font_title,
+                anchor=name_anchor
+            )
+
+        return image
+
+    # Export a PNG file for every currently selected chord.
+    def export_selected_png(self):
+        # Collect all chords whose checkbox is enabled.
+        selected_chords = [chord for chord, var in self.chord_vars.items() if var.get()]
+
+        # Warn the user if no chord has been selected.
+        if not selected_chords:
+            messagebox.showwarning("Brak wyboru", "Zaznacz co najmniej jeden akord do eksportu.")
+            return
+
+        # Ask the user to choose the destination folder.
+        output_dir = filedialog.askdirectory(title="Wybierz folder do zapisu obrazów PNG")
+        # Cancel export when no folder is selected.
+        if not output_dir:
+            return
+
+        show_name = self.include_name_var.get()
+        show_fingers = self.show_fingers_var.get()
+        exported_count = 0
+
+        # Generate and save one image for every selected chord.
+        for chord in selected_chords:
+            img = self.generate_pil_image(
+                chord,
+                show_name=show_name,
+                show_fingers=show_fingers,
+                rotation=self.get_rotation()
+            )
+            # Replace special filename characters with safe alternatives.
+            safe_filename = chord.replace("#", "_sharp") + ".png"
+            file_path = os.path.join(output_dir, safe_filename)
+            img.save(file_path, "PNG")
+            exported_count += 1
+
+        # Inform the user how many PNG files were exported.
+        messagebox.showinfo(
+            "Eksport zakończony", 
+            f"Pomyślnie wyeksportowano {exported_count} plik(ów) PNG do folderu:\n{output_dir}"
+        )
 
 if __name__ == "__main__":
     root = tk.Tk()
